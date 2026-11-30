@@ -246,7 +246,7 @@ The interpretation is that an additive increment of one unit in the second ilr
 coordinate leads to an expected decrease in the rice yield by 0.03 tonnes per
 hectare. This increment means that the ratio between `HIGH` and the geometric
 mean of `LOW` and `MEDIUM` is approximately multiplied by
-$\exp(1/0.82) \sim 3.44,$ where $0.82$ is the element $(3,2)$ of the contrast
+$\exp(1/0.82) \sim 3.39,$ where $0.82$ is the element $(3,2)$ of the contrast
 matrix.
 
 In terms of temperature distribution, the above increment implies that the third
@@ -285,9 +285,11 @@ signed-intensity of change and $u$ is a vector of the simplex defining the
 direction of change. We then compute the predicted value of $y(h)$ corresponding
 to $x(h)$.
 
-We consider a change in the direction of the vertex "LOW" of the variable
-"TEMPERATURE", and we predict new values of the response variable according to
-the change in percentage points of this vertex.
+We consider a change of the variable `TEMPERATURES` in the general direction
+$u = (0.2, 0.5, 0.3)$, starting from observation 43. The direction is
+normalized, so each step moves the temperature composition by an Aitchison
+distance equal to `inc_size`. For each step we predict the corresponding value
+of the response `YIELD`.
 
 ```{r}
 VariationScenario(
@@ -532,9 +534,9 @@ ilrBase(D = 5) # default contrast matrix
 If the household expenditure, expressed in chain-linked prices of the previous
 year, increases by $250$ million euros, approximately one percent of its range,
 the ratio between segment E and the geometric mean of the other segments is
-multiplied by $\exp((-0.0025) * 250/0.89) \sim 0.49,$ hence approximately
-divided by two. However, it is difficult to describe the simultaneous changes in
-the ratio between the other segments with this approach.
+multiplied by $\exp((-0.00025) * 250/0.89) \sim 0.93,$ hence decreases by about
+7%. However, it is difficult to describe the simultaneous changes in the ratio
+between the other segments with this approach.
 
 #### Variation scenario in real space
 
@@ -766,14 +768,14 @@ principal balances of the last component against the first two in both
 compositions. The above change in education corresponds to a move in the
 direction of the high education vertex in the simplex. Therefore, a
 multiplication of the ratio between the higher education level to the geometric
-mean of the other two by $\exp(1/081) \sim 3.43$ induces a multiplication of the
-ratio of the vote share for the extreme right party to the geometric mean of the
-other two parties by $\exp(0.91/081) \sim 3.07.$ If one wishes to evaluate the
-impact of this change on other ratios of $Y$ it would mean changing the contrast
-matrix of the response. Similarly, if one wishes to evaluate the impact of
-changing the education composition in the direction of the other two vertices,
-it would mean changing the $X$ contrast matrix. Notice that the analysis
-framework is not restricted to this kind of direction.
+mean of the other two by $\exp(1/0.82) \sim 3.39$ induces a multiplication of
+the ratio of the vote share for the extreme right party to the geometric mean of
+the other two parties by $\exp(0.91/0.82) \sim 3.03.$ If one wishes to evaluate
+the impact of this change on other ratios of $Y$ it would mean changing the
+contrast matrix of the response. Similarly, if one wishes to evaluate the impact
+of changing the education composition in the direction of the other two
+vertices, it would mean changing the $X$ contrast matrix. Notice that the
+analysis framework is not restricted to this kind of direction.
 
 #### VariationScenario
 
@@ -789,8 +791,7 @@ To present the variations of $Y$ induced by a change scenario of $X$, we propose
 two plots. The first one is a graph of the shares of $Y$ as a function of one of
 the shares of $X$ and the second one presents the evolution of the other shares
 of $X$. In the following illustration, we choose the direction of change joining
-the initial point (in this case, observation 1, Landes department) to the vertex
-`Age_1839`.
+the initial point (in this case, observation 1) to the vertex `Age_1839`.
 
 ```{r}
 #| fig-height: 7
@@ -802,6 +803,7 @@ VS_election <- VariationScenario(
   n_steps = 100,
   obs = 1
 )
+x0_age <- VS_election["0", "X"][1, 1] # Age_1839 share of the initial point
 
 opar <- par(mfrow = c(2, 1), mar = c(5, 4, 1, 2))
 plot(
@@ -827,6 +829,7 @@ legend(
   col = c("orange", "darkblue", "red"),
   lty = 1
 )
+abline(v = x0_age, lty = 2)
 
 plot(
   x = VS_election$X[, 1],
@@ -851,17 +854,19 @@ legend(
   col = c("orange", "darkblue", "red"),
   lty = 1
 )
+abline(v = x0_age, lty = 2)
 par(opar)
 ```
 
-The vertical line corresponds to the initial department of Landes, and we can
-read the values of its fitted vote shares on the first graph and the values of
-its age characteristics on the second. For the specified direction, the bottom
-graph shows that an increase in the share of voters aged between $18$ and $39$
-years corresponds to a linear decrease in the other shares. On the top graph, we
-see that an increase in the share of voters aged between $18$ and $39$ years
-induces an increase in the share of the extreme right, a decrease in the share
-of the right parties, and a simultaneous decrease in the left party's share.
+The dashed vertical line corresponds to the initial point (observation 1), and
+we can read the values of its fitted vote shares on the first graph and the
+values of its age characteristics on the second. For the specified direction,
+the bottom graph shows that an increase in the share of voters aged between $18$
+and $39$ years corresponds to a linear decrease in the other shares. On the top
+graph, we see that an increase in the share of voters aged between $18$ and $39$
+years induces an increase in the share of the extreme right, a decrease in the
+share of the right parties, and a simultaneous decrease in the left party's
+share.
 
 ### Infinitesimal increments
 
@@ -876,15 +881,15 @@ covariate's name and the index of the observation.
 Elasticities(fit_YX_compo, Xvar = 'AGE', obs = 3)
 ```
 
-The semi-elasticities are then used for evaluating the impact on $Y$ of an
-infinitesimal additive change of any of the scalar explanatory variables.
+The elasticities are then used for evaluating the impact on $Y$ of an
+infinitesimal change of the compositional explanatory variable `AGE`.
 
 #### Increments approach
 
 ##### Infinitesimal increment: direction pointing to a vertex
 
-For example, we can measure the change caused by increasing the `Higher` share
-of the `EDUC` variable by 5%, assuming that the ratio between the other two
+For example, we can measure the change caused by increasing the `Age_1839` share
+of the `AGE` variable by 5%, assuming that the ratio between the other two
 components remains constant, using the function `VariationTable()`. Assuming
 that the voting population for the first department is $100\;000$ individuals
 (we do not have this information in the dataset). The total of the response must
