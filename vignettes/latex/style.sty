@@ -1,0 +1,157 @@
+\IfFormatAtLeastTF{2026/06/01}
+{}
+{\usepackage{aliascnt}}
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools} % before hyperref
+\usepackage[mathscr]{eucal}
+\mathtoolsset{showonlyrefs}
+% \usepackage[notcite,notref]{showkeys}
+\usepackage[hypertexnames=false]{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=blue,
+    urlcolor=red,
+    citecolor=magenta
+}
+\usepackage[overload]{empheq}
+\usepackage{xpatch}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{skins}
+\usepackage[
+    backend=biber,
+    style=alphabetic,
+    doi=false,
+    isbn=false,
+    url=false,
+    eprint=false,
+]{biblatex}
+
+% Create theorem-like environments
+\newcommand{\addtheorem}[1]{%
+    \newtheorem{#1}[theorem]{\MakeUppercase #1}%
+}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\addtheorem{corollary}
+\addtheorem{lemma}
+\addtheorem{proposition}
+\theoremstyle{definition}
+\addtheorem{definition}
+\addtheorem{assumption}
+\addtheorem{remark}
+\addtheorem{example}
+
+% Create alias counter
+\IfFormatAtLeastTF{2026/06/01}
+{%
+    % Current LaTeX: the alias counter is created automatically.
+    \newcommand{\addautorefname}[1]{%
+        \ExpandArgs{c}\newcommand{#1autorefname}{\MakeUppercase #1}%
+    }%
+}
+{%
+    % Older LaTeX: create the alias counter using aliascnt.
+    \newcommand{\addautorefname}[1]{%
+        \newaliascnt{#1}{theorem}%
+        \aliascntresetthe{#1}%
+        \ExpandArgs{c}\newcommand{#1autorefname}{\MakeUppercase #1}%
+    }%
+}
+
+\addautorefname{corollary}
+\addautorefname{lemma}
+\addautorefname{proposition}
+\addautorefname{definition}
+\addautorefname{assumption}
+\addautorefname{remark}
+\addautorefname{example}
+
+% Make \autoref compatible with mathtools' showonlyrefs.
+\NewCommandCopy{\originalautoref}{\autoref}
+\RenewDocumentCommand{\autoref}{s m}{%
+    \noeqref{#2}%
+    \IfBooleanTF{#1}
+    {\originalautoref*{#2}}%
+    {\originalautoref{#2}}%
+}
+% If we want to drop the term "Equation" and have the parentheses
+\def\equationautorefname~#1\null{(#1)\null}
+
+\renewcommand{\sectionautorefname}{Section}
+\renewcommand{\subsectionautorefname}{Section}
+
+% https://tex.stackexchange.com/a/737918/161639
+\ExplSyntaxOn
+\clist_map_inline:nn { R,T,N,P,E,H }
+    { \exp_args:Nc \newcommand { b#1 }{ \mathbb{#1} } }
+\clist_map_inline:nn { H,V,C,S,A,F,N }
+    { \exp_args:Nc \newcommand { c#1 }{ \mathcal{#1} } }
+\clist_map_inline:nn { P } { \exp_args:Nc \newcommand { s#1 }{ \mathscr{#1} } }
+\clist_map_inline:nn { V } { \exp_args:Nc \newcommand { r#1 }{ \mathrm{#1} } }
+\ExplSyntaxOff
+
+% Macros
+\newcommand{\qtextq}[1]{\quad\text{#1}\quad}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\diff}{\mathop{}\!\mathrm{d}}
+\newcommand{\qtext}[1]{\quad\text{#1}}
+\newcommand{\textq}[1]{\text{#1}\quad}
+% \DeclareMathOperator{\supp}{supp}
+% \DeclareMathOperator{\Div}{div}
+% \DeclareMathOperator{\trace}{tr}
+% \DeclareMathOperator{\id}{id}
+% \DeclareMathOperator{\intr}{int}
+% \DeclareMathOperator{\Diff}{D}
+% \DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\clr}{clr}
+\DeclareMathOperator{\alr}{alr}
+\DeclareMathOperator{\ilr}{ilr}
+\newcommand{\tocheck}[1]{\textcolor{red}{#1}}
+\DeclareMathOperator{\var}{var}
+\DeclareMathOperator{\logit}{logit}
+\DeclareMathOperator{\odds}{odds}
+\DeclareMathOperator{\SRE}{SRE}
+
+% Fix wrong jumps in empheq environment
+% https://tex.stackexchange.com/questions/752111/empheq-hyperlink-gives-wrong-jumps
+\MHInternalSyntaxOn
+\xpatchcmd{\EQ_post_process:}
+{\Hy@linkcounter=\EQ_hyperref_link_fint}
+{}
+{}{\typeout{empheq~patch~failed}}
+\MHInternalSyntaxOff
+
+% Fix: numbering of group equation does not appear in empheq environment
+% https://tex.stackexchange.com/questions/752131/empheq-numberings-of-referenced-equations-do-not-appear
+\MHInternalSyntaxOn
+\renewenvironment{empheq}[2][]{%
+    \setkeys{EmphEqEnv}{#2}\setkeys{\EQ_options_name:}{#1}%
+    \EmphEqMainEnv}{\endEmphEqMainEnv}
+\MHInternalSyntaxOff
+
+% Multiple cross-references
+% https://tex.stackexchange.com/a/765215/161639
+\ExplSyntaxOn
+\cs_new:Nn \__MyStuff_Pass_To_eqref:n { \exp_not:n { \eqref{#1}, } }
+\cs_new:Npn \eqrefs #1
+    {
+        \exp:w
+        \exp_not:e
+            {
+                \exp_not:n { \exp_end: }
+                \exp_args:Ne \clist_use:nnnn
+                    { \clist_map_tokens:nn {#1} { \__MyStuff_Pass_To_eqref:n } }
+                    { ~and~ }
+                    { ,~ }
+                    { ~and~ }
+            }
+    }
+\ExplSyntaxOff
+
+\newtcolorbox{mybox}[2][]{colback=red!5!white,
+    colframe=red!25!white,fonttitle=\bfseries,coltitle=red!75!white,colbacktitle=white,enhanced,
+    attach boxed title to top left={xshift=2mm,yshift=-2mm}, title={#2},#1}

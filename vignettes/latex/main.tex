@@ -1,0 +1,27 @@
+% https://tex.stackexchange.com/questions/765137/autoref-gives-wrong-type-for-equations
+\documentclass[
+    a4paper,          % or letterpaper
+    11pt,
+    parskip=half,     % space between paragraphs instead of indentation
+    headings=normal,  % also: small, big
+    abstract=true,
+    DIV=calc          % let KOMA calculate a good type area
+]{scrartcl}
+\usepackage{style}
+\addbibresource{bib.bib}
+
+\title{Documentation of mathematics behind the package}
+\author{Anh-Dung Le \& Christine Thomas-Agnan}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+    A short summary of the document goes here.
+\end{abstract}
+
+\printbibliography
+
+\end{document}
