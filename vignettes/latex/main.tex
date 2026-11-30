@@ -19,8 +19,170 @@
 \maketitle
 
 \begin{abstract}
-    A short summary of the document goes here.
+    The R package CoDaImpact fits linear regression models in which the
+    response, some explanatory variables, or both are compositions. It then
+    interprets these models with elasticities, share ratios and scenarios. This
+    document gives the mathematics behind each function of the package. For each
+    mathematical object, we name the R object of the package that holds it, and
+    we show its value on the data set \texttt{election} of the package.
 \end{abstract}
+
+\section{Conventions and notation}
+\label{sec:conventions}
+
+\subsection{How to read this document}
+
+Each of the following sections has three parts:
+\begin{enumerate}
+    \item the mathematics: definitions, and short lemmas with their proofs;
+    \item a table that matches each mathematical object with the R object of the
+          package that holds it;
+    \item the values of these objects in the running example of
+          \autoref{sec:example}.
+\end{enumerate}
+
+In the tables, \texttt{res} is a model fitted by \texttt{lmCoDa()}, and
+\texttt{trSry} is its transformation summary \texttt{res\$trSry}. The rows of
+\texttt{trSry} are named after the variables in coordinates, for example
+\texttt{"ilr(age)"} or \texttt{"asset"}. We write \texttt{v} for such a name.
+The first row, \texttt{[[1]]}, is the response.
+
+The interpretations of the package come from \cite{morais2021impact} and
+\cite{dargel2024pairwise}.
+
+\subsection{General conventions}
+
+\begin{itemize}
+    \item \textbf{Columns and rows.} One observation is a column vector, for
+          example $Y_i \in \cS^d$ with $d$ entries. A matrix that holds the
+          whole sample is written in bold. It has one row per observation, as in
+          R. For example, row $i$ of $\mathbf{Y}^*$ is $(Y_i^*)^\top$.
+    \item \textbf{Capital and lower-case letters.} Capital letters such as
+          $Y_i$, $X_i$, $Z_i$ are the variables of observation $i$. Lower-case
+          letters such as $x$, $y$ are fixed points, for example the starting
+          point $x_0$ of a scenario.
+    \item \textbf{Hats.} A hat marks a value computed from the data: an estimate
+          such as $\hat B_v$, or a fitted value such as $\hat Y_i$. Without a
+          hat, a symbol is a parameter of the model or an observed value.
+    \item \textbf{Componentwise functions.} For a vector or a matrix, $\log$ and
+          $\exp$ act on each entry.
+    \item \textbf{Special vectors and matrices.} $1_d$ (resp. $0_d$) is the
+          column vector of size $d$ whose entries are all $1$ (resp. $0$). $I_d$
+          is the $d \times d$ identity matrix, and
+          \[
+              G_d \coloneq I_d - \frac{1}{d} 1_d 1_d^\top .
+          \]
+          For $m = 1, \ldots, d$, the vector $\delta_m \in \bR^d$ has the entry
+          $1$ in position $m$ and $0$ elsewhere.
+    \item \textbf{The number $e$.} The letter $e$ is Euler's number $\exp(1)$,
+          and nothing else.
+\end{itemize}
+
+\subsection{Sizes and indices}
+
+\begin{center}
+    \begin{tabular}{c|l|c}
+        Size & Meaning                                          &  Index  \\
+        \hline
+        $n$  & number of observations                           &   $i$   \\
+        $d$  & number of parts of the response                  & $j, k$  \\
+        $l$  & number of parts of the compositional explanatory & $m, m'$ \\
+        $p$  & number of columns of the design matrix           &         \\
+             & (intercept included)                             &         \\
+        $q$  & $d - 1$, or $1$ for a scalar response            &         \\
+    \end{tabular}
+\end{center}
+
+The letter $l$ is a size, never an index.
+
+\subsection{Notation tables}
+
+Each table below lists the symbols of one topic, and the section where they are
+defined. The column ``R'' gives the R object that holds the symbol, or its
+estimate.
+
+\begin{table}[ht]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{p{3.6cm}|p{4.4cm}|p{5.6cm}}
+        Math                             & Meaning                                            & R                                                                  \\
+        \hline
+        $Y_i \in \cS^d$ or $Y_i \in \bR$ & response of observation $i$                        & \texttt{vote} or \texttt{asset} (data of \autoref{sec:example})    \\
+        $X_i \in \cS^l$                  & compositional explanatory variable                 & \texttt{age}                                                       \\
+        $Z_i \in \bR$                    & scalar explanatory variable                        & \texttt{asset}, \texttt{unemp}                                     \\
+        $x^* \in \bR^{l-1}$              & coordinates (ilr or alr) of a composition $x$      &                                                                    \\
+        $\mathbf{Y}^*$, $n \times q$     & response in coordinates; row $i$ is $(Y_i^*)^\top$ & \texttt{res\$model[[1]]}                                           \\
+        $V$                              & contrast matrix of an ilr                          & \texttt{attr(res\$model[[v]], "V")}                                \\
+        $F_v$, $K_v$                     & $x^* = F_v \clr(x)$ and $\clr(x) = K_v x^*$        & \texttt{trSry\$LR\_BASE\_F[[v]]}, \texttt{trSry\$LR\_BASE\_K[[v]]} \\
+        $F_y$, $K_y$                     & the same for the response                          & index \texttt{[[1]]}                                               \\
+    \end{tabular}
+    \caption{
+        Variables and coordinates, defined in \autoref{sec:simplex} and
+        \autoref{sec:model}.
+    }
+    \label{tab:notation:variables}
+\end{table}
+
+\begin{table}[ht]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{p{3.6cm}|p{4.4cm}|p{5.6cm}}
+        Math                                                     & Meaning                                                                                                      & R                                                                                    \\
+        \hline
+        $\mathbf{M}$, $n \times p$                               & design matrix                                                                                                & \texttt{model.matrix(res)}                                                           \\
+        $\alpha \in \cS^d$, $a \in \bR$                          & intercept                                                                                                    & \texttt{trSry\$COEF\_CLR[["(Intercept)"]]} holds $\clr(\hat\alpha)^\top$ or $\hat a$ \\
+        $B_v$                                                    & clr coefficient of the variable \texttt{v}, of size $d \times l$, $d \times 1$, $1 \times l$ or $1 \times 1$ & \texttt{t(trSry\$COEF\_CLR[[v]])}                                                    \\
+        $B^*$, $p \times q$                                      & coefficients in coordinates, one row per column of $\mathbf{M}$                                              & \texttt{coef(res)}                                                                   \\
+        $B_v^*$                                                  & rows of $B^*$ for the variable \texttt{v}                                                                    & \texttt{trSry\$COEF\_COORD[[v]]}                                                     \\
+        $\gamma = \clr^{-1}(B_Z)$, $\beta = \clr^{-1}(B_X^\top)$ & coefficient in the simplex                                                                                   & \texttt{trSry\$COEF\_SIMPLEX[[v]]}                                                   \\
+        $\hat{\mathbf{Y}}^*$, $n \times q$                       & fitted response in coordinates                                                                               & \texttt{fitted(res)}                                                                 \\
+        $\hat Y_i \in \cS^d$                                     & fitted response in the simplex                                                                               & row $i$ of \texttt{fitted(res, space = "simplex")}                                   \\
+        $\eps_i$, $\eps_i^*$                                     & error, in the simplex and in coordinates                                                                     &                                                                                      \\
+        $\hat{\mathbf{E}}^*$, $n \times q$                       & residuals in coordinates                                                                                     & \texttt{residuals(res)}                                                              \\
+    \end{tabular}
+    \caption{Model and estimates, defined in \autoref{sec:model}.}
+    \label{tab:notation:model}
+\end{table}
+
+\begin{table}[ht]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{p{3.6cm}|p{4.4cm}|p{5.6cm}}
+        Math                                                        & Meaning                                                             & R                                                     \\
+        \hline
+        $\Sigma$, $q \times q$                                      & covariance of $\eps_i^*$                                            & \texttt{trSry\$VARCOV\_COORD[[1]]} holds $\hat\Sigma$ \\
+        $C \coloneq (\mathbf{M}^\top \mathbf{M})^{-1}$, block $C_v$ & covariance factor of the coefficients                               & \texttt{trSry\$VARCOV\_COORD[[v]]} holds $C_v$        \\
+        $\hat\Omega_y \coloneq K_y \hat\Sigma K_y^\top$             & clr covariance of the errors ($\hat\Sigma$ for a scalar response)   & \texttt{trSry\$VARCOV\_CLR[[1]]}                      \\
+        $\Omega_v \coloneq F_v^\top C_v F_v$                        & clr covariance factor of \texttt{v} ($C_v$ for a scalar \texttt{v}) & \texttt{trSry\$VARCOV\_CLR[[v]]}                      \\
+    \end{tabular}
+    \caption{Uncertainty, defined in \autoref{sec:uncertainty}.}
+    \label{tab:notation:uncertainty}
+\end{table}
+
+\begin{table}[ht]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{p{3.6cm}|p{4.4cm}|p{5.6cm}}
+        Math                                   & Meaning                                                                                                     & R                                                                                         \\
+        \hline
+        $u \in \cS^l$, $\lVert u \rVert_A$     & direction, and its Aitchison norm                                                                           & argument \texttt{Xdir}, after \texttt{check\_Xdir()}                                      \\
+        $u^{(m)} \coloneq \cC(\exp(\delta_m))$ & direction towards the summit $m$                                                                            & \texttt{Xdir} equal to the name of part $m$, e.g.\ \texttt{"Age\_65plus"}                 \\
+        $h$                                    & step                                                                                                        & argument \texttt{inc\_size}                                                               \\
+        $x_0$, $\hat y_0$                      & explanatory variable and fitted response at the observation \texttt{obs}                                    & row \texttt{obs} of the data, and of \texttt{fitted(res, space = "simplex")}              \\
+        $x(h)$, $\hat y(h)$                    & path of the explanatory variable, and fitted response along it                                              & columns \texttt{X} and \texttt{Y} of \texttt{VariationScenario()}                         \\
+        $\eta$                                 & $\frac{\diff}{\diff h} \log \hat y(h)$ at $h = 0$ ($\frac{\diff}{\diff h} \hat y(h)$ for a scalar response) & row \texttt{Elasticity} or \texttt{Semi elasticity} of \texttt{VariationTable()}          \\
+        $\xi$                                  & $\frac{\diff}{\diff h} \log x(h)$ at $h = 0$                                                                & attribute \texttt{inc\_rates} of \texttt{VariationTable()}, divided by \texttt{inc\_size} \\
+        $\rho$                                 & relative change of a ratio of two parts                                                                     &                                                                                           \\
+        $\theta_{jk,mm'}(u)$                   & pairwise impact, equations (29), (32) and (35) of \cite{dargel2024pairwise}                                 & column \texttt{FI} of \texttt{Impacts()}                                                  \\
+        $\SRE_{jk,mm'}(u)$                     & $\theta_{jk,mm'}(u)$ when the response and the explanatory variable are compositions                        & column \texttt{SRE} of \texttt{ShareRatioElasticities()}                                  \\
+    \end{tabular}
+    \caption{Directions and impacts, defined in \autoref{sec:impacts}.}
+    \label{tab:notation:impacts}
+\end{table}
 
 \printbibliography
 

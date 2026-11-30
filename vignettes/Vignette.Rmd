@@ -70,7 +70,7 @@ released on CRAN later on.
 #| message: false
 #| warning: false
 
-# remotes::install_github("LukeCe/CoDaImpact")
+remotes::install_github("leanhdung1994/CoDaImpact")
 library(CoDaImpact)
 library(compositions)
 ```
