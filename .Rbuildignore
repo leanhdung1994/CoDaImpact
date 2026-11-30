@@ -13,5 +13,5 @@
 ^\.claude$
 ^\.vscode$
 ^PRs$
-^vignettes\latex$
+^vignettes/latex$
 
