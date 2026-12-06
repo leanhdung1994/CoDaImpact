@@ -90,7 +90,7 @@ Elasticities <- function(object, Xvar, obs = 1) {
 #'   - if numeric, `Xdir` is the direction \eqn{u} in the simplex
 #'   - if the name of a part, \eqn{u} is the direction towards the summit of
 #'     `Xdir`
-#'   - if `NULL`, \eqn{u} depends on the pair \eqn{(X_j, X_l)}{(Xj, Xl)}: use
+#'   - if `NULL`, \eqn{u} depends on the pair \eqn{(X_j, X_l)}{(Xj, Xl)}: we use
 #'     the relative compensation direction \eqn{e_j \ominus e_l} (see section 4 in Dargel and Thomas-Agnan (2024))
 #'
 #' @return

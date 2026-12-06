@@ -2,8 +2,8 @@
 #'
 #' In CoDa models with compositional dependent variable (Y), share ratio
 #' elasticities (SRE) allow to interpret the influence of compositional
-#' explanatory variables (X). The interpretation is analogous to usual
-#' elasticities:
+#' explanatory variables (X). These variables are used in the call of the model.
+#' The interpretation is analogous to usual elasticities:
 #'   - When the share ratio of X increases by 1% in a given direction of the simplex specified by `Xdir`, each share ratio of Y increases by its SRE%
 #'   - The main difference to usual elasticities is that, since X is compositional
 #'     the change of X must be specified in terms of a direction in the simplex.
