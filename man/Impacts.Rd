@@ -17,7 +17,7 @@ only used when \eqn{X} is compositional:
 \item if numeric, \code{Xdir} is the direction \eqn{u} in the simplex
 \item if the name of a part, \eqn{u} is the direction towards the summit of
 \code{Xdir}
-\item if \code{NULL}, \eqn{u} depends on the pair \eqn{(X_j, X_l)}{(Xj, Xl)}: use
+\item if \code{NULL}, \eqn{u} depends on the pair \eqn{(X_j, X_l)}{(Xj, Xl)}: we use
 the relative compensation direction \eqn{e_j \ominus e_l} (see section 4 in Dargel and Thomas-Agnan (2024))
 }}
 }
