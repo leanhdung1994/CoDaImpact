@@ -32,8 +32,9 @@ Description: Provides methods for interpreting CoDa (Compositional Data)
     allow an interpretation in the original space of shares. 'CoDaImpact' is
     designed to be used with the 'compositions' package and its ecosystem.
 License: GPL (>= 3)
-URL: https://github.com/LukeCe/CoDaImpact, https://lukece.github.io/CoDaImpact/
-BugReports: https://github.com/LukeCe/CoDaImpact/issues
+URL: https://github.com/leanhdung1994/CoDaImpact,
+    https://github.com/LukeCe/CoDaImpact, https://lukece.github.io/CoDaImpact/
+BugReports: https://github.com/leanhdung1994/CoDaImpact/issues
 Depends:
     R (>= 2.10)
 Imports:
